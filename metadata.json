@@ -1,0 +1,7 @@
+{
+  "name": "WanderWheel",
+  "description": "A gamified travel discovery experience that uses AI to curate personalized destinations based on your mood, origin, and visa constraints, featuring a wheel-of-fortune selection mechanism.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
