@@ -16,12 +16,15 @@ const App: React.FC = () => {
   const [loadingBlog, setLoadingBlog] = useState(false);
   
   const preFetchQueue = useRef<Set<string>>(new Set());
+  const searchId = useRef(0);
+  const winnerDetailRequestId = useRef(0);
 
   const handleStartPlanning = () => setStep('setup');
 
   const startBackgroundPrefetch = useCallback(async (items: Destination[], currentPrefs: UserPreferences) => {
-    // Clear existing cache for new search
+    const activeSearchId = searchId.current;
     setDetailsCache({});
+    preFetchQueue.current.clear();
     
     // Batch process pre-fetching for all destinations in background
     items.forEach(async (dest) => {
@@ -30,7 +33,9 @@ const App: React.FC = () => {
       
       try {
         const detail = await getDestinationDetail(dest, currentPrefs);
-        setDetailsCache(prev => ({ ...prev, [dest.id]: detail }));
+        if (searchId.current === activeSearchId) {
+          setDetailsCache(prev => ({ ...prev, [dest.id]: detail }));
+        }
       } catch (e) {
         console.warn(`Silent pre-fetch failed for ${dest.name}`, e);
       } finally {
@@ -39,11 +44,27 @@ const App: React.FC = () => {
     });
   }, []);
 
+  const prepareWinnerDetail = useCallback(async (selected: Destination, currentPrefs: UserPreferences) => {
+    const requestId = ++winnerDetailRequestId.current;
+    try {
+      const detail = await getDestinationDetail(selected, currentPrefs);
+      if (winnerDetailRequestId.current === requestId) {
+        setDetailsCache(prev => ({ ...prev, [selected.id]: detail }));
+      }
+    } catch (e) {
+      console.warn(`Winner guide failed for ${selected.name}`, e);
+    }
+  }, []);
+
   const handleSetupSubmit = async (newPrefs: UserPreferences) => {
     setPrefs(newPrefs);
     setStep('generating');
+    searchId.current += 1;
     try {
       const results = await generateDestinations(newPrefs);
+      if (results.length < 2) {
+        throw new Error('Gemini returned too few destinations to create a wheel.');
+      }
       setDestinations(results);
       setStep('wheel');
       
@@ -65,6 +86,9 @@ const App: React.FC = () => {
   const handleSpinFinish = (selected: Destination) => {
     setSpinning(false);
     setWinner(selected);
+    if (prefs) {
+      prepareWinnerDetail(selected, prefs);
+    }
   };
 
   const handleOpenBlog = async () => {
@@ -99,6 +123,7 @@ const App: React.FC = () => {
     setWinner(null);
     setDetailsCache({});
     preFetchQueue.current.clear();
+    searchId.current += 1;
   };
 
   return (
@@ -207,7 +232,7 @@ const App: React.FC = () => {
                         onClick={handleOpenBlog}
                         disabled={loadingBlog}
                         className={`w-full py-4 font-bold rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-3 ${
-                          detailsCache[winner.id] ? 'bg-white text-black hover:scale-[1.02]' : 'bg-neutral-800 text-neutral-400 cursor-wait'
+                          detailsCache[winner.id] ? 'bg-white text-black hover:scale-[1.02]' : 'bg-white/10 text-white hover:bg-white/15'
                         }`}
                       >
                         {loadingBlog ? (
@@ -218,10 +243,7 @@ const App: React.FC = () => {
                         ) : detailsCache[winner.id] ? (
                           'Explore Destination'
                         ) : (
-                          <>
-                            <div className="w-4 h-4 border-2 border-white/10 border-t-white/40 rounded-full animate-spin" />
-                            Finalizing Guide...
-                          </>
+                          'Open Guide'
                         )}
                       </button>
                       <button 

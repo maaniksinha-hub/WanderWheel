@@ -21,6 +21,10 @@ const InputForm: React.FC<InputFormProps> = ({ onSubmit, initialPrefs }) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!prefs.intention || !prefs.budget) return;
+    if (prefs.endDate < prefs.startDate) {
+      alert('Your return date must be on or after your departure date.');
+      return;
+    }
     onSubmit(prefs);
   };
 
@@ -68,6 +72,7 @@ const InputForm: React.FC<InputFormProps> = ({ onSubmit, initialPrefs }) => {
             type="date" 
             value={prefs.endDate}
             onChange={e => setPrefs({...prefs, endDate: e.target.value})}
+            min={prefs.startDate}
             className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all color-scheme-dark"
             required
           />

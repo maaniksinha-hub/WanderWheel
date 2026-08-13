@@ -21,6 +21,7 @@ const Wheel: React.FC<WheelProps> = ({ destinations, onFinish, spinning }) => {
   const spinningRef = useRef(false);
 
   const drawWheel = (ctx: CanvasRenderingContext2D, currentRotation: number) => {
+    if (destinations.length === 0) return;
     const rect = ctx.canvas.getBoundingClientRect();
     const size = rect.width;
     const center = size / 2;
@@ -100,6 +101,7 @@ const Wheel: React.FC<WheelProps> = ({ destinations, onFinish, spinning }) => {
   }, [spinning]);
 
   const startSpin = () => {
+    if (destinations.length === 0) return;
     spinningRef.current = true;
     const spins = 10 + Math.random() * 5; 
     const totalRotation = spins * 2 * Math.PI;

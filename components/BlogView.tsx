@@ -10,16 +10,18 @@ interface BlogViewProps {
 }
 
 const BlogView: React.FC<BlogViewProps> = ({ detail, destination, onClose, onEdit }) => {
-  // Logic to ensure images are strictly destination-focused
   const getImageUrl = (keyword: string) => {
-    const cleanKeyword = keyword.toLowerCase().includes(destination.name.toLowerCase()) 
-      ? keyword 
-      : `${keyword} ${destination.name}`;
-    return `https://images.unsplash.com/photo-1?auto=format&fit=crop&q=80&w=1200&h=800&q=${encodeURIComponent(cleanKeyword + ' landmark architecture landscape')}`;
+    const seed = `${destination.id}-${keyword}`.replace(/[^a-z0-9-]/gi, '-');
+    return `https://picsum.photos/seed/${encodeURIComponent(seed)}/1200/800`;
   };
   
   const heroKeyword = detail.imageKeywords?.[0] || `${destination.name} landscape cityscape`;
-  const heroImage = `https://images.unsplash.com/photo-1?auto=format&fit=crop&q=90&w=2400&h=1350&q=${encodeURIComponent(heroKeyword)}`;
+  const heroImage = getImageUrl(`${heroKeyword}-hero`);
+  const mediaSpotlight = detail.mediaSpotlight || [];
+  const imageKeywords = detail.imageKeywords || [];
+  const travelOptions = detail.travelOptions || [];
+  const budgetBreakdown = detail.budgetBreakdown || { stay: 'Not available', food: 'Not available', activities: 'Not available' };
+  const firstTravelTip = detail.travelTips?.[0] || 'Plan ahead and confirm local requirements before booking.';
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black text-white selection:bg-blue-500 overflow-x-hidden">
@@ -121,7 +123,7 @@ const BlogView: React.FC<BlogViewProps> = ({ detail, destination, onClose, onEdi
                   </p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {detail.mediaSpotlight.map((media, i) => (
+                  {mediaSpotlight.map((media, i) => (
                     <div key={i} className="bg-neutral-900 border border-white/10 rounded-3xl p-8 flex flex-col justify-between group hover:border-blue-500/50 transition-all">
                       <div>
                         <div className="flex items-center gap-3 mb-4">
@@ -154,7 +156,7 @@ const BlogView: React.FC<BlogViewProps> = ({ detail, destination, onClose, onEdi
                 </div>
                 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 auto-rows-[200px]">
-                  {detail.imageKeywords.map((kw, i) => (
+                  {imageKeywords.map((kw, i) => (
                     <div key={i} className={`rounded-[2.5rem] overflow-hidden group shadow-2xl relative ${
                       i % 5 === 0 ? 'col-span-2 row-span-2' : 
                       i % 7 === 0 ? 'col-span-2' : ''
@@ -193,21 +195,21 @@ const BlogView: React.FC<BlogViewProps> = ({ detail, destination, onClose, onEdi
                 <div className="space-y-6 pt-10 border-t border-white/10">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium opacity-80 italic">Lodging</span>
-                    <span className="text-sm font-black tabular-nums">{detail.budgetBreakdown.stay}</span>
+                    <span className="text-sm font-black tabular-nums">{budgetBreakdown.stay}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium opacity-80 italic">Food & Spirits</span>
-                    <span className="text-sm font-black tabular-nums">{detail.budgetBreakdown.food}</span>
+                    <span className="text-sm font-black tabular-nums">{budgetBreakdown.food}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium opacity-80 italic">Excursions</span>
-                    <span className="text-sm font-black tabular-nums">{detail.budgetBreakdown.activities}</span>
+                    <span className="text-sm font-black tabular-nums">{budgetBreakdown.activities}</span>
                   </div>
                 </div>
 
                 <div className="mt-14 p-6 bg-black/30 rounded-3xl border border-white/5 backdrop-blur-md">
                   <h6 className="text-[10px] font-black uppercase text-blue-400 mb-3">Expert Advice</h6>
-                  <p className="text-xs text-white/90 leading-relaxed italic break-words line-clamp-4">"{detail.travelTips[0]}"</p>
+                  <p className="text-xs text-white/90 leading-relaxed italic break-words line-clamp-4">"{firstTravelTip}"</p>
                 </div>
               </div>
 
@@ -218,7 +220,7 @@ const BlogView: React.FC<BlogViewProps> = ({ detail, destination, onClose, onEdi
                   Grounded Logistics
                 </h5>
                 <div className="space-y-6">
-                  {detail.travelOptions.map((opt, i) => (
+                  {travelOptions.map((opt, i) => (
                     <div key={i} className="group p-6 bg-white/5 rounded-[2.5rem] border border-white/5 hover:border-blue-500/40 transition-all shadow-lg">
                       <div className="flex justify-between items-center mb-5">
                         <span className="px-4 py-1.5 bg-blue-600 text-white text-[9px] font-black uppercase tracking-widest rounded-full">

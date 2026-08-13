@@ -15,6 +15,13 @@ View your app in AI Studio: https://ai.studio/apps/drive/1QCgEyPN68Y0WX0kRMdb5YF
 
 1. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+2. Copy `.env.example` to `.env.local`, then add your Gemini API key:
+   ```
+   VITE_GEMINI_API_KEY=your_gemini_api_key
+   ```
 3. Run the app:
    `npm run dev`
+
+The app currently calls Gemini directly from the browser. Restrict the key in
+Google AI Studio to the domains where you deploy the app. For a fully private
+key, move the Gemini calls to a server-side endpoint before deploying.
